@@ -22,7 +22,9 @@ namespace kernel {
 
 class KNElementUnaryOp : public mirage::kernel::KNOperator {
 public:
-  KNElementUnaryOp(DTensor const &input, mirage::type::KNOperatorType type);
+  KNElementUnaryOp(Graph *_graph,
+                   DTensor const &input,
+                   mirage::type::KNOperatorType type);
   ~KNElementUnaryOp();
   bool profile(ProfileResult &profile) override;
   bool fingerprint(void) override;

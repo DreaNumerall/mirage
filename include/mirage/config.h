@@ -1,0 +1,37 @@
+/* Copyright 2023-2024 CMU
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#pragma once
+#include <cstddef>
+#include <cstdint>
+
+namespace mirage {
+namespace config {
+
+uint16_t const FP_P = 227;
+uint16_t const FP_Q = 113;
+uint32_t const FP_EXP_BASE = 3;
+uint16_t const FP_PQ = 25651;
+// FP_P_MUL_Q_MOD_1 is a multiplier of P and is 1 module Q
+uint16_t const FP_P_MUL_Q_MOD_1 = 227;
+// FP_Q_MUL_P_MOD_1 is a multiplier of Q and is 1 module P
+uint16_t const FP_Q_MUL_P_MOD_1 = 25425;
+size_t const MAX_SMEM_SIZE = 96 * 1024;                       // 96 KB
+size_t const MAX_DMEM_SIZE = (size_t)10 * 1024 * 1024 * 1024; // 10GB
+int const MAX_NUM_GPUS = 16;
+int const DEFAULT_TB_REDUCTION_DIMX = 64;
+
+} // namespace config
+} // namespace mirage
