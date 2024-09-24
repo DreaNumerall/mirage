@@ -1,28 +1,38 @@
 import mirage as mi
-import argparse
-import os
+import numpy as np
+import torch
 
-def optimize_lora(checkpoint):
-    graph = mi.new_graph()
-    X = graph.new_input(dims=(16, 256), dtype=mi.float16)
-    W = graph.new_input(dims=(256, 4096), dtype=mi.float16)
-    A = graph.new_input(dims=(256, 16), dtype=mi.float16)
+if __name__ == "__main__":
+    graph = mi.new_kernel_graph()
+    X = graph.new_input(dims=(1, 4096), dtype=mi.float16)
+    W = graph.new_input(dims=(4096, 4096), dtype=mi.float16)
+    A = graph.new_input(dims=(4096, 16), dtype=mi.float16)
     B = graph.new_input(dims=(16, 4096), dtype=mi.float16)
     D = graph.matmul(X, A)
     E = graph.matmul(D, B)
     C = graph.matmul(X, W)
     O = graph.add(C, E)
-    if checkpoint is None:
-        graphs = mi.optimize(graph, default_config="lora")
-    else:
-        graphs = mi.optimize(graph, previous_checkpoint=checkpoint)
+    optimized_graph = graph.superoptimize(config="lora")
 
-    dir_path = os.path.dirname(os.path.realpath(__file__))
-    for i, graph in enumerate(graphs):
-        graph.generate_triton_program("{}/generated_program_{}.py".format(dir_path, i))
+    input_tensors = [
+        torch.randn(1, 4096, dtype=torch.float16, device='cuda:0'),
+        torch.randn(4096, 4096, dtype=torch.float16, device='cuda:0'),
+        torch.randn(4096, 16, dtype=torch.float16, device='cuda:0'),
+        torch.randn(16, 4096, dtype=torch.float16, device='cuda:0')
+    ]
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--checkpoint')
-    args = parser.parse_args()
-    optimize_lora(args.checkpoint)
+    for _ in range(16):
+        optimized_graph(inputs=input_tensors)
+
+    torch.cuda.synchronize()
+    starter, ender = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
+    starter.record()
+    for _ in range(1000):
+        optimized_graph(inputs=input_tensors)
+    ender.record()
+    torch.cuda.synchronize()
+    curr_time = starter.elapsed_time(ender)
+    mean_syn = curr_time / 1000
+
+    print(mean_syn)
+
