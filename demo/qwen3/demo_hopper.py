@@ -52,7 +52,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--use-mirage", action="store_true", help="Use Mirage kernels")
     parser.add_argument("--max-num-batched-tokens", default=8, type=int, help="Max number of tokens in a batch")
-    parser.add_argument("--max-num-batched-requests", default=4, type=int, help="Max number of requests in a batch")
+    parser.add_argument("--max-num-batched-requests", default=1, type=int, help="Max number of requests in a batch")
     parser.add_argument("--page-size", default=4096, type=int, help="Page size")
     parser.add_argument("--max-num-pages", default=16, type=int, help="Max num pages")
     parser.add_argument("--output-dir", help="Output files directory")
@@ -627,7 +627,7 @@ if __name__ == "__main__":
     warmup = 0
     output_len = 512
     if not args.use_mirage:
-        for cur_pos in range(prompt_len, prompt_len + output_len):
+        for cur_pos in range(prompt_lengths[0], prompt_lengths[0] + output_len):
             step.fill_(cur_pos - 1)
             input_ids = tokens[:, prev_pos:cur_pos]
             cos_embeddings = position_embeddings[0][:, prev_pos:cur_pos]
@@ -644,7 +644,7 @@ if __name__ == "__main__":
             prev_pos = cur_pos
             if next_token == model.config.eos_token_id:
                 break
-            if cur_pos == prompt_len + warmup:
+            if cur_pos == prompt_lengths[0] + warmup:
                 torch.cuda.synchronize()
                 starter.record()
 
@@ -658,7 +658,7 @@ if __name__ == "__main__":
         print(response)
         print(
             "Prompt length {}, generate length {}, per-token latency {} ms".format(
-                prompt_len, cur_pos - prompt_len, run_time / (cur_pos - prompt_len)
+                prompt_lengths[0], cur_pos - prompt_lengths[0], run_time / (cur_pos - prompt_lengths[0])
             )
         )
     else:
